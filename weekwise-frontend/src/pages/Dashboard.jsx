@@ -1,7 +1,7 @@
-const Dashboard = ({expenses }) => {
+const Dashboard = ({ user, expenses }) => {
   return (
     <>
-      <h2>Dashboard</h2>
+      <h2>Hi, {user.name}</h2>
       <p>Expenses loaded: {expenses.length}</p>
     </>
   );

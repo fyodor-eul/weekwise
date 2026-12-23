@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Routes, Route } from "react-router";
+import { Routes, Route, useNavigate } from "react-router";
 import { Container, Alert } from "react-bootstrap";
 
 import NavBar from "./components/NavBar";
+import Login from "./pages/Login"
 import Dashboard from "./pages/Dashboard";
 import Expenses from "./pages/Expenses";
 import Budget from "./pages/Budget";
@@ -17,6 +18,8 @@ import './App.css'
 */
 
 function App() {
+  // The logged-in user. null means nobody is logged in
+  const [user, setUser] = useState(null);
 
   // Data from json-server
   const [ expenses, setExpenses ] = useState([]);
@@ -26,8 +29,13 @@ function App() {
   // Used to show an error message
   const [ error, setError ] = useState("");
 
+  const navigate = useNavigate();
+
   // Load all data when the app starts.
   useEffect(() => {
+    // Nobody is logged in, so nothing to load
+    if (!user) return;
+
     const showError = (error) => {
       console.error("Error loading data:", error);
       setError("Could not load your data.");
@@ -47,21 +55,44 @@ function App() {
       .then((response) => response.json())
       .then((data) => setBudgets(data))
       .catch(showError);
-  }, []);
+  }, [user]);
+
+  // Called by Login page after a correct login or sign up
+  const handleLogin = (loggedInUser) => {
+    setUser(loggedInUser);
+    navigate("/");
+  };
+
+  // Called by the Log out button in the navbar
+  const handleLogout = () => {
+    setUser(null);
+    setError("");
+    navigate("/");
+  }
+
+  // Show login page if not logged in
+  if(!user){
+    return <Login onLogin={handleLogin} />;
+  }
+
+  // keep only the data that belongs to the logged-in user (added for now for the prove of concept , these lines will not needed once the proper backend is setup)
+  const myExpenses = expenses.filter((expense) => expense.userId === user.id);
+  const myCategories = categories.filter((category) => category.isDefault || category.userId === user.id);
+  const myBudgets = budgets.filter((budget) => budget.userId === user.id);
 
   return (
     <>
       {/* The navbar is outside Routes, so it shows on every page */}
-      <NavBar />
+      <NavBar onLogout={handleLogout} />
 
       {/* Only this part changes when the URL changes */}
-      <Container class="py-4">
+      <Container className="py-4">
         {error && <Alert variant="danger">{ error }</Alert>}
         {!error && (
           <Routes>
-            <Route path="/" element={<Dashboard expenses={expenses} />} />
-            <Route path="/expenses" element={<Expenses expenses={expenses} />} />
-            <Route path="/budget" element={<Budget budgets={budgets} categories={categories} />} />
+            <Route path="/" element={<Dashboard user={user} expenses={myExpenses} />} />
+            <Route path="/expenses" element={<Expenses expenses={myExpenses} />} />
+            <Route path="/budget" element={<Budget budgets={myBudgets} categories={myCategories} />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         )}
