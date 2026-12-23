@@ -1,7 +1,7 @@
-import { Navbar, Nav, Container } from "react-bootstrap";
+import { Navbar, Nav, Container, Button } from "react-bootstrap";
 import { NavLink } from "react-router";
 
-const NavBar = () => {
+const NavBar = ({onLogout}) => {
   return (
     <Navbar bg="dark" variant="dark" expand="lg">
       <Container>
@@ -12,6 +12,7 @@ const NavBar = () => {
             <Nav.Link as={NavLink} to="/">Dashboard</Nav.Link>
             <Nav.Link as={NavLink} to="/expenses">Expenses</Nav.Link>
             <Nav.Link as={NavLink} to="/budget">Budget</Nav.Link>
+            <Button variant="outline-light" onClick={onLogout}>Log out</Button>
           </Nav>
         </Navbar.Collapse>
       </Container>
