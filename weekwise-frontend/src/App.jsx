@@ -76,6 +76,18 @@ function App() {
     setExpenses((prev) => [...prev, savedExpense]);
   };
 
+  // Called after an edit expense is saved in json-server
+  const handleUpdateExpense = (savedExpense) => {
+    setExpenses((prev) => prev.map((expense) => (
+      expense.id === savedExpense.id ? savedExpense : expense
+    )));
+  };
+
+  // Called after an expense is deleted in json-server
+  const handleDeleteExpense = (deletedId) => {
+    setExpenses((prev) => prev.filter((expense) => expense.id !== deletedId));
+  };
+
   // Show login page if not logged in
   if(!user){
     return <Login onLogin={handleLogin} />;
@@ -92,6 +104,17 @@ function App() {
     .filter((expense) => expense.date >= monday && expense.date <= sunday)
     .sort((a,b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
 
+  const expensesPage = (
+    <Expenses
+      user={user}
+      expenses={weekExpenses}
+      categories={myCategories}
+      onAdd={handleAddExpense}
+      onUpdate={handleUpdateExpense}
+      onDelete={handleDeleteExpense}
+    />
+  );
+
   return (
     <>
       {/* The navbar is outside Routes, so it shows on every page */}
@@ -103,7 +126,8 @@ function App() {
         {!error && (
           <Routes>
             <Route path="/" element={<Dashboard user={user} expenses={weekExpenses} />} />
-            <Route path="/expenses" element={<Expenses user={user} expenses={weekExpenses} categories={myCategories} onAdd={handleAddExpense} />} />
+            <Route path="/expenses" element={expensesPage} />
+            <Route path="/expenses/:id/edit" element={expensesPage} />
             <Route path="/budget" element={<Budget budgets={myBudgets} categories={myCategories} />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
