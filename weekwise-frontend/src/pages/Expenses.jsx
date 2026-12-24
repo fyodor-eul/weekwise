@@ -1,11 +1,25 @@
-import { useSearchParams } from "react-router";
-import { Row, Col, Card, Form } from "react-bootstrap";
+import { useSearchParams, useParams, useNavigate, Link } from "react-router";
+import { Row, Col, Card, Form, Alert } from "react-bootstrap";
 import ExpenseForm from "../components/ExpenseForm";
 import ExpenseTable from "../components/ExpenseTable";
 import getWeek from "../week";
 
-const Expenses = ({user, expenses, categories, onAdd}) => {
+const Expenses = ({user, expenses, categories, onAdd, onUpdate, onDelete}) => {
   const { monday, sunday } = getWeek();
+  const navigate = useNavigate();
+
+  // On /expenses/3/edit, id is "3". On /expenses, id is undefined
+  const { id } = useParams();
+  const matches = expenses.filter((expense) => expense.id === id);
+  const editingExpense = matches[0];
+
+  // Remove the expense. If it was open in the form, go back to adding
+  const handleDelete = (deleteId) => {
+    onDelete(deleteId);
+    if(deleteId === id){     // if it was open in the form.
+      navigate("/expenses"); // goes to /expenses
+    }
+  };
 
   // The chosen category is kept in URL, e.g. /expenses?category=1
   const [searchParams, setSearchParams] = useSearchParams();
@@ -34,12 +48,26 @@ const Expenses = ({user, expenses, categories, onAdd}) => {
       <Col lg={4} className="mb-3">
         <Card>
           <Card.Body>
-            <Card.Title>Add expense</Card.Title>
-            <ExpenseForm user={user} categories={categories} onAdd={onAdd} />
+            <Card.Title>{id ? "Edit expense" : "Add expense"}</Card.Title>
+            {id && !editingExpense ? (
+              <Alert variant="warning">
+                This expense does not exist. <Link to="/expenses">Add a new one</Link>
+              </Alert>
+            ) : (
+              <ExpenseForm
+                  key={id || "new"}
+                  user={user}
+                  categories={categories}
+                  onAdd={onAdd}
+                  expense={editingExpense}
+                  onUpdate={onUpdate}
+              />
+            )}
           </Card.Body>
         </Card>
       </Col>
 
+      {/* Right side: Table */}
       <Col lg={8}>
         <Card>
           <Card.Body>
@@ -57,7 +85,7 @@ const Expenses = ({user, expenses, categories, onAdd}) => {
             </Form.Group>
 
             {displayedExpenses.length > 0 ? (
-              <ExpenseTable expenses={displayedExpenses} categories={categories} />
+              <ExpenseTable expenses={displayedExpenses} categories={categories} onDelete={handleDelete} />
             ) : (
               <p>{filter ? "No expenses in this category this week." : "No expenses yet this week."}</p>
             )}

@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { Form, Button, Alert } from "react-bootstrap";
 import getWeek from "../week";
 
 const paymentMethods = ["PayLah!/PayNow", "Card", "EZ-Link", "Cash"];
 
-const ExpenseForm = ({ user, categories, onAdd }) => {
+const ExpenseForm = ({ user, categories, onAdd, expense, onUpdate }) => {
+  const navigate = useNavigate();
   const { today, monday } = getWeek();
 
   // Date and payment method are already filled in
@@ -15,7 +17,9 @@ const ExpenseForm = ({ user, categories, onAdd }) => {
     date: today,
     note: "",
   };
-  const [form, setForm] = useState(emptyForm);
+
+  // Editing: start with the chosen expense. Adding: start with the empty form
+  const [form, setForm] = useState(expense || emptyForm);
   // The red box (error) and the green box (message)
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -52,6 +56,27 @@ const ExpenseForm = ({ user, categories, onAdd }) => {
     }
     if(form.date > today){
       setError("Date cannot be in the future.");
+      return;
+    }
+
+    // Editing: save the changes, then go back to the Expenses page
+    if(expense) {
+      const updatedExpense = { ...form, amount: amount, note: form.note.trim() };
+
+      fetch(`http://localhost:5050/expenses/${expense.id}`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(updatedExpense),
+      })
+        .then((response) => response.json())
+        .then((savedExpense) => {
+          onUpdate(savedExpense);
+          navigate("/expenses");
+        })
+        .catch((error) => {
+          console.error("Error updating expenses:", error);
+          setError("Could not save the changes.");
+        });
       return;
     }
 
@@ -128,7 +153,13 @@ const ExpenseForm = ({ user, categories, onAdd }) => {
       { error && <Alert variant="danger">{error}</Alert> }
       { message && <Alert variant="success">{message}</Alert> }
 
-      <Button variant="dark" className="w-100" onClick={handleSave}>Save</Button>
+      <Button variant="dark" className="w-100 mb-3" onClick={handleSave}>
+        {expense ? "Save changes" : "Save"}
+      </Button>
+
+      {expense && (
+        <Button variant="outline-dark" className="w-100" onClick={() => navigate("/expenses")}>Cancel</Button>
+      )}
 
     </Form>
   );
