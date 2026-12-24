@@ -8,6 +8,7 @@ import Dashboard from "./pages/Dashboard";
 import Expenses from "./pages/Expenses";
 import Budget from "./pages/Budget";
 import NotFound from "./pages/NotFound";
+import getWeek from "./week";
 
 /*
 import { useState } from 'react'
@@ -70,6 +71,11 @@ function App() {
     navigate("/");
   }
 
+  // Called after a new expense is saved in json-server
+  const handleAddExpense = (savedExpense) => {
+    setExpenses((prev) => [...prev, savedExpense]);
+  };
+
   // Show login page if not logged in
   if(!user){
     return <Login onLogin={handleLogin} />;
@@ -79,6 +85,12 @@ function App() {
   const myExpenses = expenses.filter((expense) => expense.userId === user.id);
   const myCategories = categories.filter((category) => category.isDefault || category.userId === user.id);
   const myBudgets = budgets.filter((budget) => budget.userId === user.id);
+
+  // Keep only this week's expenses (Mon-Sun), newest first
+  const { monday, sunday } = getWeek();
+  const weekExpenses = myExpenses
+    .filter((expense) => expense.date >= monday && expense.date <= sunday)
+    .sort((a,b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
 
   return (
     <>
@@ -90,8 +102,8 @@ function App() {
         {error && <Alert variant="danger">{ error }</Alert>}
         {!error && (
           <Routes>
-            <Route path="/" element={<Dashboard user={user} expenses={myExpenses} />} />
-            <Route path="/expenses" element={<Expenses expenses={myExpenses} />} />
+            <Route path="/" element={<Dashboard user={user} expenses={weekExpenses} />} />
+            <Route path="/expenses" element={<Expenses user={user} expenses={weekExpenses} categories={myCategories} onAdd={handleAddExpense} />} />
             <Route path="/budget" element={<Budget budgets={myBudgets} categories={myCategories} />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
