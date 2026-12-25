@@ -8,6 +8,7 @@ const QuickAdd = ({user, categories, onAdd}) => {
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false); // to prevent double clicking Save
   const [message, setMessage] = useState("");
 
   const handleAdd = () =>{
@@ -27,6 +28,11 @@ const QuickAdd = ({user, categories, onAdd}) => {
       return;
     }
 
+    if (cleanAmount > 10000) {
+      setError("Amount cannot be more than $10,000.");
+      return;
+    }
+
     if (categoryId === ""){
       setError("Please choose a category.");
       return;
@@ -43,6 +49,7 @@ const QuickAdd = ({user, categories, onAdd}) => {
       createdAt: new Date().toISOString(),
     };
 
+    setSaving(true);
     fetch("http://localhost:5050/expenses", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
@@ -54,15 +61,17 @@ const QuickAdd = ({user, categories, onAdd}) => {
         setAmount("");
         setCategoryId("");
         setMessage("Expense added.");
+        setSaving(false);
       })
       .catch((error) => {
         console.error("Error adding expense:", error);
         setError("Could not save the expense.");
+        setSaving(false);
       });
   };
 
   return (
-    <Card>
+    <Card className="h-100">
       <Card.Body>
         <Card.Title>Quick add</Card.Title>
 
@@ -81,12 +90,12 @@ const QuickAdd = ({user, categories, onAdd}) => {
           </Form.Select>
         </Form.Group>
 
-        <p>Date: today. Payment: Paylah!/PayNow.</p>
+        <p>Date: today. Payment: PayLah!/PayNow.</p>
 
         {error && <Alert variant="danger">{error}</Alert>}
         {message && <Alert variant="success">{message}</Alert>}
 
-        <Button variant="dark" className="w-100" onClick={handleAdd}>Add expense</Button>
+        <Button variant="dark" className="w-100" onClick={handleAdd} disabled={saving}>Add expense</Button>
       </Card.Body>
     </Card>
   );

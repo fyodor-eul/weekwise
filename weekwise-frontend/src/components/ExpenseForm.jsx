@@ -22,6 +22,7 @@ const ExpenseForm = ({ user, categories, onAdd, expense, onUpdate }) => {
   const [form, setForm] = useState(expense || emptyForm);
   // The red box (error) and the green box (message)
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false); // to prevent double clicking Save
   const [message, setMessage] = useState("");
 
   // Update one field when the user types or selects
@@ -46,6 +47,10 @@ const ExpenseForm = ({ user, categories, onAdd, expense, onUpdate }) => {
       setError("Amount must be more than 0.");
       return;
     }
+    if(amount > 10000){
+      setError("Amount cannot be more than $10,000.");
+      return;
+    }
     if(form.categoryId === ""){
       setError("Please choose a category.");
       return;
@@ -59,6 +64,7 @@ const ExpenseForm = ({ user, categories, onAdd, expense, onUpdate }) => {
       return;
     }
 
+    setSaving(true);
     // Editing: save the changes, then go back to the Expenses page
     if(expense) {
       const updatedExpense = { ...form, amount: amount, note: form.note.trim() };
@@ -76,6 +82,7 @@ const ExpenseForm = ({ user, categories, onAdd, expense, onUpdate }) => {
         .catch((error) => {
           console.error("Error updating expenses:", error);
           setError("Could not save the changes.");
+          setSaving(false);
         });
       return;
     }
@@ -100,10 +107,11 @@ const ExpenseForm = ({ user, categories, onAdd, expense, onUpdate }) => {
       .then((savedExpense) => {
         onAdd(savedExpense); // handleAddExpense: append to the list of expenses (only in app's memory to render the component with the updated list of expenses)
         setForm(emptyForm);  // reset the form
+        setSaving(false);
 
         // An older expense is saved but the table shows only this week
         if(savedExpense.date < monday){
-          setMessage("Expense added. It is from an earlier week, so it is not in this week list.");
+          setMessage("Expense added. It is from an earlier week, so it is not in this week's list.");
         }else{
           setMessage("Expense added.");
         }
@@ -111,6 +119,7 @@ const ExpenseForm = ({ user, categories, onAdd, expense, onUpdate }) => {
       .catch((error) => {
         console.error("Error adding expense:", error);
         setError("Error: Could not save the expense.")
+        setSaving(false);
       });
   }
 
@@ -147,13 +156,13 @@ const ExpenseForm = ({ user, categories, onAdd, expense, onUpdate }) => {
 
       <Form.Group className="mb-3" controlId="note">
         <Form.Label>Note (optional)</Form.Label>
-        <Form.Control type="text" name="note" placeholder="e.g. Chicken rice" value={form.note} onChange={handleChange} />
+        <Form.Control type="text" name="note" maxLength={40} placeholder="e.g. Chicken rice" value={form.note} onChange={handleChange} />
       </Form.Group>
 
       { error && <Alert variant="danger">{error}</Alert> }
       { message && <Alert variant="success">{message}</Alert> }
 
-      <Button variant="dark" className="w-100 mb-3" onClick={handleSave}>
+      <Button variant="dark" className="w-100 mb-3" onClick={handleSave} disabled={saving}>
         {expense ? "Save changes" : "Save"}
       </Button>
 

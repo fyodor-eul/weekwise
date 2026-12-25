@@ -21,6 +21,7 @@ const Login = ({onLogin}) => {
   const [form, setForm] = useState(emptyForm);
   // The error message in the red box
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false); // to prevent double clicking Save
 
   // Update one field when the user types
   const handleChange = (e) => {
@@ -41,6 +42,7 @@ const Login = ({onLogin}) => {
   const showServerError = (error) => {
     console.error("Error:", error);
     setError("Could not reach the server");
+    setSaving(false);
   };
 
   const handleLogin = () => {
@@ -90,12 +92,14 @@ const Login = ({onLogin}) => {
       return;
     }
 
+    setSaving(true);
     fetch("http://localhost:5050/users")
       .then((response) => response.json())
       .then((users) => {
         const matches = users.filter((user) => user.email === email);
         if(matches.length > 0){
           setError("This email is already registered.");
+          setSaving(false);
           return;
         }
 
@@ -154,7 +158,7 @@ const Login = ({onLogin}) => {
             {tab === "signup" && (
               <Form.Group className="mb-3" controlId="name">
                 <Form.Label>Name</Form.Label>
-                <Form.Control type="text" name="name" value={form.name} onChange={handleChange} />
+                <Form.Control type="text" maxLength={40} name="name" value={form.name} onChange={handleChange} />
               </Form.Group>
             )}
 
@@ -180,7 +184,7 @@ const Login = ({onLogin}) => {
           {tab === "login" ? (
             <Button variant="dark" className="w-100" onClick={handleLogin}>Log in to WeekWise</Button>
           ) : (
-            <Button variant="dark" className="w-100" onClick={handleSignup}>Create account</Button>
+            <Button variant="dark" className="w-100" onClick={handleSignup} disabled={saving}>Create account</Button>
           )}
         </Col>
       </Row>

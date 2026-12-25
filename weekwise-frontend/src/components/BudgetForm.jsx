@@ -5,6 +5,7 @@ const BudgetForm = ({user, budget, onSaveBudget}) => {
   // Start with the saved limit. A new user starts with an empty box
   const [limit, setLimit] = useState(budget ? budget.weeklyLimit : "");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false); // to prevent double clicking Save
   const [message, setMessage] = useState("");
 
   const handleSave = () => {
@@ -24,6 +25,11 @@ const BudgetForm = ({user, budget, onSaveBudget}) => {
       return;
     }
 
+    if(cleanLimit > 10000){
+      setError("Limit cannot be more than $10,000.");
+      return;
+    }
+
     // No budget yet: add one (POST).
     // Already have one: replace it (PUT)
     let url = "http://localhost:5050/budgets";
@@ -39,6 +45,7 @@ const BudgetForm = ({user, budget, onSaveBudget}) => {
       updatedAt: new Date().toISOString(),
     };
 
+    setSaving(true);
     fetch(url, {
       method: method,
       headers: {"Content-Type": "application/json"},
@@ -49,10 +56,12 @@ const BudgetForm = ({user, budget, onSaveBudget}) => {
         onSaveBudget(savedBudget);
         setLimit(savedBudget.weeklyLimit);
         setMessage("Weekly limit saved.");
+        setSaving(false);
       })
       .catch((error) => {
         console.error("Error saving limit:", error);
         setError("Could not save the limit.");
+        setSaving(false);
       });
   };
 
@@ -82,7 +91,7 @@ const BudgetForm = ({user, budget, onSaveBudget}) => {
         {error && <Alert variant="danger">{error}</Alert>}
         {message && <Alert variant="success">{message}</Alert>}
 
-        <Button variant="dark" className="w-100" onClick={handleSave}>Save limit</Button>
+        <Button variant="dark" className="w-100" onClick={handleSave} disabled={saving}>Save limit</Button>
       </Card.Body>
     </Card>
   );

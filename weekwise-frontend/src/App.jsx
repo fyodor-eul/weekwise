@@ -10,14 +10,6 @@ import Budget from "./pages/Budget";
 import NotFound from "./pages/NotFound";
 import getWeek from "./week";
 
-/*
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
-*/
-
 function App() {
   // The logged-in user. null means nobody is logged in
   const [user, setUser] = useState(null);
@@ -32,7 +24,7 @@ function App() {
 
   const navigate = useNavigate();
 
-  // Load all data when the app starts.
+  // Load the data when a user logs in
   useEffect(() => {
     // Nobody is logged in, so nothing to load
     if (!user) return;
