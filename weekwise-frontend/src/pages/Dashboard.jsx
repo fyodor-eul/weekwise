@@ -68,12 +68,12 @@ const Dashboard = ({ user, expenses, categories, budget, onAdd }) => {
 
       <Row>
         <Col lg={5} className="mb-3">
-          <Card>
+          <Card className="h-100">
             <Card.Body>
               <Card.Title>Spending by category</Card.Title>
               {categoryTotals.length > 0 ? (
                 <>
-                  <Table>
+                  <Table responsive>
                     <tbody>
                       {categoryTotals.map((category) => (
                         <tr key={category.id}>
@@ -93,11 +93,11 @@ const Dashboard = ({ user, expenses, categories, budget, onAdd }) => {
         </Col>
 
         <Col lg={7} className="mb-3">
-          <Card>
+          <Card className="h-100">
             <Card.Body>
               <Card.Title>Recent expenses</Card.Title>
               {recentExpenses.length > 0 ? (
-                <Table>
+                <Table responsive>
                   <tbody>
                     {recentExpenses.map((expense) => (
                       <tr key={expense.id}>

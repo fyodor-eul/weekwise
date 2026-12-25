@@ -10,10 +10,12 @@ const CategoryManager = ({user, categories, expenses, onAdd, onUpdate, onDelete}
   // The category that is asking "Delete?"
   const [confirmId, setConfirmId] = useState(null);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false); // to prevent double clicking Save
 
   const showServerError = (error) => {
     console.error("Error saving category:", error);
     setError("Could not save the change.");
+    setSaving(false);
   };
 
   // Return an error message, or "" if the name is fine
@@ -35,6 +37,7 @@ const CategoryManager = ({user, categories, expenses, onAdd, onUpdate, onDelete}
     if(problem){
       return;
     }
+    setSaving(true);
     fetch("http://localhost:5050/categories", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
@@ -44,6 +47,7 @@ const CategoryManager = ({user, categories, expenses, onAdd, onUpdate, onDelete}
       .then((savedCategory) => {
         onAdd(savedCategory);
         setNewName("");
+        setSaving(false);
       })
       .catch(showServerError);
   };
@@ -116,7 +120,7 @@ const CategoryManager = ({user, categories, expenses, onAdd, onUpdate, onDelete}
         <>
           Delete?{" "}
           <Button size="sm" variant="danger" onClick={() => handleDelete(category.id)}>Yes</Button>{" "}
-          <Button size="sm" variant="outline-danger" onClick={() => setConfirmId(null)}>No</Button>
+          <Button size="sm" variant="outline-dark" onClick={() => setConfirmId(null)}>No</Button>
         </>
       );
     }
@@ -136,18 +140,18 @@ const CategoryManager = ({user, categories, expenses, onAdd, onUpdate, onDelete}
 
         <Form.Group className="mb-3" controlId="newCategory">
           <Form.Label>New category</Form.Label>
-          <Form.Control type="text" placeholder="e.g. Coffee" value={newName} onChange={(e) => setNewName(e.target.value)} />
+          <Form.Control type="text" maxLength={20} placeholder="e.g. Coffee" value={newName} onChange={(e) => setNewName(e.target.value)} />
         </Form.Group>
-        <Button variant="dark" className="w-100 mb-3" onClick={handleAdd}>Add category</Button>
+        <Button variant="dark" className="w-100 mb-3" onClick={handleAdd} disabled={saving}>Add category</Button>
         {error && <Alert variant="danger">{error}</Alert>}
 
-        <Table>
+        <Table responsive>
           <tbody>
             {categories.map((category) => (
               <tr key={category.id}>
                 <td>
                   {editId === category.id ? (
-                    <Form.Control type="text" value={editName} onChange={(e) => setEditName(e.target.value)} />
+                    <Form.Control type="text" maxLength={20} value={editName} onChange={(e) => setEditName(e.target.value)} />
                   ) : (
                     category.name
                   )}
