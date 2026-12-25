@@ -22,7 +22,12 @@ const getWeek = () => {
   const sunday = new Date();
   sunday.setDate(today.getDate() - daysSinceMonday + 6);
 
-  return { today: toText(today), monday: toText(monday), sunday: toText(sunday) };
+  return {
+    today: toText(today),
+    monday: toText(monday),
+    sunday: toText(sunday),
+    daysLeft: 7 - daysSinceMonday, // counts today
+  };
 
 };
 

@@ -125,7 +125,7 @@ function App() {
         {error && <Alert variant="danger">{ error }</Alert>}
         {!error && (
           <Routes>
-            <Route path="/" element={<Dashboard user={user} expenses={weekExpenses} />} />
+            <Route path="/" element={<Dashboard user={user} expenses={weekExpenses} categories={myCategories} budget={myBudgets[0]} onAdd={handleAddExpense} />} />
             <Route path="/expenses" element={expensesPage} />
             <Route path="/expenses/:id/edit" element={expensesPage} />
             <Route path="/budget" element={<Budget budgets={myBudgets} categories={myCategories} />} />
