@@ -88,6 +88,26 @@ function App() {
     setExpenses((prev) => prev.filter((expense) => expense.id !== deletedId));
   };
 
+  // Called after the weekly limit is saved. Works for a new budget and a changed one
+  const handleSaveBudget = (savedBudget) => {
+    setBudgets((prev) => [...prev.filter((budget) => budget.id !== savedBudget.id), savedBudget]);
+  };
+
+  // Called after a category is added, renamed or deleted in json-server
+  const handleAddCategory = (savedCategory) => {
+    setCategories((prev) => [...prev, savedCategory]);
+  }
+
+  const handleUpdateCategory = (savedCategory) => {
+    setCategories((prev) => prev.map((category) => (
+      category.id === savedCategory.id ? savedCategory : category
+    )));
+  };
+
+  const handleDeleteCategory = (deletedId) => {
+    setCategories((prev) => prev.filter((category) => category.id !== deletedId));
+  };
+
   // Show login page if not logged in
   if(!user){
     return <Login onLogin={handleLogin} />;
@@ -115,6 +135,19 @@ function App() {
     />
   );
 
+  const budgetPage = (
+    <Budget
+      user={user}
+      budget={myBudgets[0]}
+      categories={myCategories}
+      expenses={myExpenses}
+      onSaveBudget={handleSaveBudget}
+      onAddCategory={handleAddCategory}
+      onUpdateCategory={handleUpdateCategory}
+      onDeleteCategory={handleDeleteCategory}
+    />
+  );
+
   return (
     <>
       {/* The navbar is outside Routes, so it shows on every page */}
@@ -128,7 +161,7 @@ function App() {
             <Route path="/" element={<Dashboard user={user} expenses={weekExpenses} categories={myCategories} budget={myBudgets[0]} onAdd={handleAddExpense} />} />
             <Route path="/expenses" element={expensesPage} />
             <Route path="/expenses/:id/edit" element={expensesPage} />
-            <Route path="/budget" element={<Budget budgets={myBudgets} categories={myCategories} />} />
+            <Route path="/budget" element={budgetPage} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         )}
